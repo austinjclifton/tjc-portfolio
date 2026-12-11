@@ -9,7 +9,10 @@ const toRelativePath = (pathname: string) => {
   const relative = pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname
   return ['/content', '/about'].includes(relative) ? relative : '/'
 }
-const readPath = () => toRelativePath(window.location.pathname)
+const readPath = () => {
+  const redirectedPath = new URLSearchParams(window.location.search).get('path')
+  return toRelativePath(redirectedPath || window.location.pathname)
+}
 const links = [{ href: '/', label: 'Home' }, { href: '/content', label: 'Content' }, { href: '/about', label: 'About' }]
 
 function LinkedInIcon() {
