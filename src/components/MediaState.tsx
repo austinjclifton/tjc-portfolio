@@ -10,16 +10,6 @@ export function MediaSkeleton({ social = false }: { social?: boolean }) {
   ) : <div className="media-skeleton" aria-hidden="true" />
 }
 
-export function MediaUnavailable({ url }: { url?: string }) {
-  return (
-    <div className="media-unavailable" role="status">
-      <span aria-hidden="true">×</span>
-      <p>Content unavailable.</p>
-      {url && <a href={url} target="_blank" rel="noreferrer">Open original</a>}
-    </div>
-  )
-}
-
 type MediaImageProps = {
   src: string
   alt: string
@@ -34,8 +24,7 @@ export function MediaImage({ src, alt, width, height, eager = false, className =
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   return (
     <div className={`media-asset ${className} is-${status}`}>
-      {status === 'loading' && <MediaSkeleton />}
-      {status === 'error' && <MediaUnavailable />}
+      {status !== 'ready' && <MediaSkeleton />}
       <img
         src={src}
         alt={alt}
@@ -55,8 +44,7 @@ export function MediaVideo({ src, poster }: { src: string; poster: string }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   return (
     <div className={`media-asset viewer-video is-${status}`}>
-      {status === 'loading' && <MediaSkeleton />}
-      {status === 'error' && <MediaUnavailable />}
+      {status !== 'ready' && <MediaSkeleton />}
       <video src={src} poster={poster} controls playsInline preload="metadata" onLoadedMetadata={() => setStatus('ready')} onError={() => setStatus('error')} />
     </div>
   )

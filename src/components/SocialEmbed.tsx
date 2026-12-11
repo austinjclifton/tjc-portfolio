@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MediaImage, MediaSkeleton, MediaUnavailable } from './MediaState'
+import { MediaImage, MediaSkeleton } from './MediaState'
 
 type Platform = 'x' | 'instagram'
 type Preview = { src: string; width: number; height: number; alt: string }
@@ -120,7 +120,7 @@ export function SocialEmbed({ platform, url, eager = false, preview }: SocialEmb
   return (
     <div className={`social-embed is-${status}`} ref={root} data-platform={platform}>
       {status === 'loading' && <MediaSkeleton social />}
-      {status === 'failed' && <MediaUnavailable url={url} />}
+      {status === 'failed' && <MediaSkeleton social />}
       {active && status !== 'failed' && (
         <div className="social-widget" ref={widget} aria-hidden={status !== 'ready'}>
           {platform === 'x' ? (
