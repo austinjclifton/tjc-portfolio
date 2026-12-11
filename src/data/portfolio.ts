@@ -1,78 +1,184 @@
-export type ContentStatus = 'confirmed' | 'placeholder'
+export type MediaOrientation = 'portrait' | 'square' | 'landscape'
+export type SlotSpan = 1 | 2
 
-export type Theme = { background: string; foreground: string; accent: string; source?: string; logo?: string; logoTone?: 'light' | 'dark' | 'multiply' | 'original'; logoScale?: 'compact' | 'reduced'; verified: boolean }
-export type Experience = { organization: string; status: ContentStatus; title?: string; dates?: string; description?: string; accomplishments?: string[]; link?: string; theme: Theme }
-export type Project = { title: string; category?: string; description?: string; organization?: string; date?: string; images?: { src: string; alt: string }[]; externalLink?: string; outcomes?: string[]; status: ContentStatus }
-export type Education = { institution: string; degree?: string; field?: string; dates?: string; description?: string; activities?: string[]; status: ContentStatus; theme: Theme }
-
-export const brandSources = {
-  geneseo: 'https://www.geneseo.edu/comm_mark/color-palette/',
-  saintPeters: 'https://www.saintpeters.edu/wp-content/uploads/blogs.dir/98/files/2013/01/brand.pdf',
-  stevens: 'https://www.stevens.edu/page-chapter/branding-resources',
-  dsco: 'https://dixonschwabl.com/about/',
+type MediaBase = {
+  id: string
+  title: string
+  orientation: MediaOrientation
+  span: SlotSpan
+  alt: string
+  organization?: string
+  featured: boolean
+  featuredOrder?: number
+  contentOrder: number
 }
 
-export const portfolio = {
-  person: {
-    name: 'Trevor Clifton',
-    initials: 'TC',
-    headline: 'Marketing & Communications',
-    intro: 'A considered home for the work, ideas, and experience behind Trevor’s communications career.',
-    biography: undefined as string | undefined,
-    portrait: undefined as string | undefined,
+export type ImageMedia = MediaBase & {
+  kind: 'image'
+  src: string
+  width: number
+  height: number
+  publicationUrl?: string
+}
+
+export type VideoMedia = MediaBase & {
+  kind: 'video'
+  src: string
+  poster: string
+  publicationUrl?: string
+}
+
+export type SocialMedia = MediaBase & {
+  kind: 'social'
+  platform: 'x' | 'instagram'
+  publicationUrl: string
+  preview?: { src: string; width: number; height: number }
+}
+
+export type ImageCollectionMedia = MediaBase & {
+  kind: 'image-collection'
+  images: Array<{ src: string; alt: string; width: number; height: number }>
+  publicationUrl?: string
+}
+
+export type CreativeMedia = ImageMedia | VideoMedia | SocialMedia | ImageCollectionMedia
+
+export const creativeMedia: CreativeMedia[] = [
+  {
+    id: 'stevens-mens-volleyball-national-champions',
+    title: 'Men’s Volleyball National Champions',
+    kind: 'image',
+    src: '/media/content/stevens-mens-volleyball-national-champions.jpg',
+    width: 576,
+    height: 720,
+    orientation: 'portrait',
+    span: 1,
+    alt: 'Stevens men’s volleyball National Champions poster featuring five players and the NCAA trophy.',
+    organization: 'Stevens Institute of Technology',
+    featured: true,
+    featuredOrder: 1,
+    contentOrder: 1,
   },
+  {
+    id: 'saint-peters-2000-career-points',
+    title: 'Kendrea Williams — 2,000 Career Points',
+    kind: 'image',
+    src: '/media/content/saint-peters-2000-career-points.jpg',
+    width: 576,
+    height: 324,
+    orientation: 'landscape',
+    span: 2,
+    alt: 'Saint Peter’s women’s basketball graphic recognizing Kendrea Williams reaching 2,000 career points.',
+    organization: 'Saint Peter’s University',
+    featured: false,
+    featuredOrder: 2,
+    contentOrder: 2,
+  },
+  {
+    id: 'stevens-golf-gus-vickers-scorecard',
+    title: 'Gus Vickers — Garden State Collegiate Classic',
+    kind: 'image',
+    src: '/media/content/stevens-golf-gus-vickers-scorecard.jpg',
+    width: 576,
+    height: 622,
+    orientation: 'portrait',
+    span: 1,
+    alt: 'Stevens golf scorecard graphic showing Gus Vickers shooting two under par in the second round.',
+    organization: 'Stevens Institute of Technology',
+    featured: true,
+    featuredOrder: 3,
+    contentOrder: 3,
+  },
+  {
+    id: 'stevens-softball-madison-subbiondo-academic-all-district',
+    title: 'Madison Subbiondo — Academic All-District',
+    kind: 'image',
+    src: '/media/content/stevens-softball-madison-subbiondo-academic-all-district.jpg',
+    width: 576,
+    height: 576,
+    orientation: 'square',
+    span: 1,
+    alt: 'Stevens softball Academic All-District graphic featuring Madison Subbiondo holding a bat.',
+    organization: 'Stevens Institute of Technology',
+    featured: true,
+    featuredOrder: 4,
+    contentOrder: 4,
+  },
+  {
+    id: 'saint-peters-looks-about-right',
+    title: 'March Madness — Looks About Right',
+    kind: 'social',
+    platform: 'x',
+    publicationUrl: 'https://x.com/SPUAthletics/status/1505396952225226765',
+    orientation: 'portrait',
+    span: 1,
+    alt: 'Saint Peter’s Athletics March Madness post reading “Looks about right.”',
+    organization: 'Saint Peter’s Athletics',
+    featured: true,
+    featuredOrder: 5,
+    contentOrder: 5,
+  },
+]
+
+export const getFeaturedMedia = () => creativeMedia
+  .filter((item) => item.featured)
+  .sort((a, b) => (a.featuredOrder ?? Number.MAX_SAFE_INTEGER) - (b.featuredOrder ?? Number.MAX_SAFE_INTEGER))
+
+export const getAllContent = () => [...creativeMedia].sort((a, b) => a.contentOrder - b.contentOrder)
+
+type ProfileEntry = {
+  organization: string
+  logo: string
+  logoAlt: string
+  position?: string
+  dates?: string
+}
+
+export const profile = {
+  name: 'Trevor Clifton',
+  identity: 'Social Media, Digital Media & Content Creation',
+  intro: 'I create digital content for teams and brands, shaped by a background in communications and collegiate athletics.',
+  aboutPreview: 'I studied communications at SUNY Geneseo and continued graduate study at Saint Peter’s University before building my career in athletics communications. My experience with Saint Peter’s and Stevens shaped my approach to digital media, which I now bring to Dixon Schwabl + Company.',
+  biography: 'My professional path began with communications studies at SUNY Geneseo and Saint Peter’s University. I went on to build experience in strategic and athletics communications at Saint Peter’s, then joined Stevens Institute of Technology as Athletic Communications Manager. Today, I bring that experience in social media, digital content, graphic design and video production to Dixon Schwabl + Company.',
+  portrait: undefined as string | undefined,
+  linkedIn: 'https://www.linkedin.com/in/trevorclifton3/',
+  email: undefined as string | undefined,
+  resume: undefined as string | undefined,
   experience: [
     {
       organization: 'Dixon Schwabl + Company',
-      status: 'confirmed',
-      title: 'Role title placeholder',
-      dates: 'Month 20XX — Present',
-      description: 'Use this paragraph for a concise overview of the work: the team, the challenge, and Trevor’s day-to-day contribution.',
-      accomplishments: ['Describe a campaign, launch, or client initiative.', 'Add a measurable result or meaningful outcome.', 'Note a collaboration, process, or capability worth highlighting.'],
-      theme: { background: '#D65432', foreground: '#171713', accent: '#F7DDD4', source: brandSources.dsco, logo: 'https://dsco.us-east-1.linodeobjects.com/static/dsco-logo-square-padding.png', logoTone: 'multiply', logoScale: 'reduced', verified: false },
+      logo: 'https://dsco.us-east-1.linodeobjects.com/static/dsco-logo-square-padding.png',
+      logoAlt: 'Dixon Schwabl + Company logo',
+      dates: 'August 2026 — Present',
     },
     {
       organization: 'Stevens Institute of Technology',
-      status: 'confirmed',
-      title: 'Role title placeholder',
-      dates: 'Month 20XX — Month 20XX',
-      description: 'Use this paragraph to explain the scope of the role, the audiences served, and the communications work completed.',
-      accomplishments: ['Describe a program, story, or institutional initiative.', 'Add an outcome, improvement, or audience response.', 'Note a cross-functional partnership or special responsibility.'],
-      theme: { background: '#7A2431', foreground: '#FFF9F4', accent: '#E7BEC5', source: brandSources.stevens, logo: 'https://www.stevens.edu/favicon/safari-pinned-tab.svg', logoTone: 'light', verified: false },
+      logo: 'https://www.stevens.edu/favicon/safari-pinned-tab.svg',
+      logoAlt: 'Stevens Institute of Technology logo',
+      position: 'Athletic Communications Manager',
+      dates: 'Joined March 2023',
     },
-  ] as Experience[],
-  projects: [
-    { title: 'Selected work, coming into focus', category: 'Campaign / project placeholder', description: 'A flexible case-study format ready for the brief, Trevor’s role, the creative response, and the final work.', status: 'placeholder' },
-    { title: 'A second story belongs here', category: 'Campaign / project placeholder', description: 'This card is intentionally marked as a design-stage placeholder—not presented as completed client work.', status: 'placeholder' },
-  ] as Project[],
-  skillCategories: [
-    { title: 'Strategy', items: ['Focus areas to confirm', 'Capabilities to confirm', 'Specialties to confirm'] },
-    { title: 'Storytelling', items: ['Formats to confirm', 'Channels to confirm', 'Audiences to confirm'] },
-    { title: 'Collaboration', items: ['Working style to confirm', 'Team experience to confirm', 'Tools to confirm'] },
-  ],
+    {
+      organization: 'Saint Peter’s University',
+      logo: 'https://www.saintpeters.edu/wp-content/themes/spc-base-theme/images/favicon/safari-pinned-tab.svg',
+      logoAlt: 'Saint Peter’s University logo',
+      position: 'Assistant Athletics Director for Strategic Communications',
+      dates: 'Before March 2023',
+    },
+  ] satisfies ProfileEntry[],
   education: [
     {
-      institution: "Saint Peter’s University",
-      degree: 'Degree title placeholder',
-      field: 'Field of study placeholder',
-      dates: '20XX — 20XX',
-      description: 'Use this paragraph for an academic focus, a meaningful course of study, or a defining campus experience.',
-      activities: ['Add a club, organization, or leadership position.', 'Add an award, publication, volunteer role, or campus activity.'],
-      status: 'confirmed',
-      theme: { background: '#E5EFF8', foreground: '#082B4C', accent: '#0072CE', source: brandSources.saintPeters, logo: 'https://www.saintpeters.edu/wp-content/themes/spc-base-theme/images/favicon/safari-pinned-tab.svg', logoTone: 'dark', verified: true },
+      organization: 'SUNY Geneseo',
+      logo: 'https://www.geneseo.edu/wp-content/uploads/2026/07/PrimaryBrandmark_onWhite-2.png',
+      logoAlt: 'SUNY Geneseo logo',
+      position: 'Bachelor of Arts in Communications',
+      dates: '2021',
     },
     {
-      institution: 'SUNY Geneseo',
-      degree: 'Degree title placeholder',
-      field: 'Field of study placeholder',
-      dates: '20XX — 20XX',
-      description: 'Use this paragraph to describe the academic path, areas of interest, and experiences that shaped Trevor’s perspective.',
-      activities: ['Add a student organization, team, or leadership role.', 'Add an honor, project, publication, or community activity.'],
-      status: 'confirmed',
-      theme: { background: '#003087', foreground: '#FFFFFF', accent: '#DAAA00', source: brandSources.geneseo, logo: 'https://www.geneseo.edu/wp-content/uploads/2026/07/PrimaryBrandmark_onWhite-2.png', logoTone: 'original', logoScale: 'compact', verified: true },
+      organization: 'Saint Peter’s University',
+      logo: 'https://www.saintpeters.edu/wp-content/themes/spc-base-theme/images/favicon/safari-pinned-tab.svg',
+      logoAlt: 'Saint Peter’s University logo',
+      position: 'Graduate study in Communications',
     },
-  ] as Education[],
-  contact: { email: undefined as string | undefined, linkedIn: 'https://www.linkedin.com/in/trevorclifton3/', otherLinks: [] as { label: string; href: string }[], resume: undefined as string | undefined },
+  ] satisfies ProfileEntry[],
 }
-
-export type PortfolioContent = typeof portfolio
