@@ -4,7 +4,12 @@ import { HomePage } from './components/HomePage'
 import { ContentPage } from './components/ContentPage'
 import { profile } from './data/portfolio'
 
-const readPath = () => ['/content', '/about'].includes(window.location.pathname) ? window.location.pathname : '/'
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const toRelativePath = (pathname: string) => {
+  const relative = pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname
+  return ['/content', '/about'].includes(relative) ? relative : '/'
+}
+const readPath = () => toRelativePath(window.location.pathname)
 const links = [{ href: '/', label: 'Home' }, { href: '/content', label: 'Content' }, { href: '/about', label: 'About' }]
 
 function LinkedInIcon() {
@@ -25,7 +30,7 @@ export default function App() {
   }, [path])
 
   const navigate = useCallback((nextPath: string) => {
-    window.history.pushState({}, '', nextPath)
+    window.history.pushState({}, '', `${base}${nextPath}`)
     setPath(nextPath)
     window.scrollTo({ top: 0 })
   }, [])
@@ -37,9 +42,9 @@ export default function App() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <div className="site-header__inner">
-          <a className="wordmark" href="/" onClick={(event) => { event.preventDefault(); navigate('/') }}>{profile.name}</a>
+          <a className="wordmark" href={`${base}/`} onClick={(event) => { event.preventDefault(); navigate('/') }}>{profile.name}</a>
           <nav aria-label="Primary navigation">
-            {links.map((link) => <a key={link.href} className={path === link.href ? 'is-active' : undefined} href={link.href} aria-current={path === link.href ? 'page' : undefined} onClick={(event) => { event.preventDefault(); navigate(link.href) }}>{link.label}</a>)}
+            {links.map((link) => <a key={link.href} className={path === link.href ? 'is-active' : undefined} href={`${base}${link.href}`} aria-current={path === link.href ? 'page' : undefined} onClick={(event) => { event.preventDefault(); navigate(link.href) }}>{link.label}</a>)}
           </nav>
         </div>
       </header>
