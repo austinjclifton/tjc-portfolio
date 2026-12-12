@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { CreativeMedia } from '../data/portfolio'
+import { InstagramEmbed } from './InstagramEmbed'
 import { MediaImage, MediaVideo } from './MediaState'
 import { SocialEmbed } from './SocialEmbed'
 
@@ -11,7 +12,8 @@ type MediaViewerProps = {
 }
 
 function ViewerMedia({ item }: { item: CreativeMedia }) {
-  if (item.kind === 'social') return <SocialEmbed platform={item.platform} url={item.publicationUrl} preview={item.preview ? { ...item.preview, alt: item.alt } : undefined} eager />
+  if (item.kind === 'social' && item.platform === 'instagram') return <InstagramEmbed url={item.publicationUrl} preview={item.preview ? { ...item.preview, alt: item.alt } : undefined} eager />
+  if (item.kind === 'social') return <SocialEmbed platform="x" url={item.publicationUrl} preview={item.preview ? { ...item.preview, alt: item.alt } : undefined} eager />
   if (item.kind === 'video') return <MediaVideo src={item.src} poster={item.poster} />
   if (item.kind === 'image') return <MediaImage src={item.src} alt={item.alt} width={item.width} height={item.height} eager className="viewer-image" />
   return (

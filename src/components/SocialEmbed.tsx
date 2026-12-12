@@ -47,7 +47,7 @@ function loadPlatform(platform: Platform) {
   return load
 }
 
-type SocialEmbedProps = {
+export type SocialEmbedProps = {
   platform: Platform
   url: string
   eager?: boolean
@@ -78,19 +78,29 @@ export function SocialEmbed({ platform, url, eager = false, preview }: SocialEmb
     let cancelled = false
     let finished = false
     const node = widget.current
+    const markReady = () => {
+      if (cancelled) return
+      finished = true
+      setStatus('ready')
+    }
+    const onInstagramMessage = (event: MessageEvent) => {
+      if (platform !== 'instagram' || event.origin !== 'https://www.instagram.com') return
+      const frame = node.querySelector<HTMLIFrameElement>('iframe')
+      if (frame?.contentWindow === event.source) markReady()
+    }
     const watchFrame = () => {
       const frame = node.querySelector<HTMLIFrameElement>('iframe:not([data-portfolio-observed])')
       if (!frame) return
       frame.dataset.portfolioObserved = 'true'
       frame.addEventListener('load', () => {
-        if (!cancelled) {
-          finished = true
-          setStatus('ready')
-        }
+        // A blocked Instagram frame still fires load for the browser error page.
+        // Instagram's real frame posts resize messages when it is usable.
+        if (platform === 'x') markReady()
       }, { once: true })
     }
     const observer = new MutationObserver(watchFrame)
     observer.observe(node, { childList: true, subtree: true })
+    window.addEventListener('message', onInstagramMessage)
     const timeout = window.setTimeout(() => { if (!cancelled && !finished) setStatus('failed') }, 12000)
 
     const initialize = async () => {
@@ -109,6 +119,7 @@ export function SocialEmbed({ platform, url, eager = false, preview }: SocialEmb
     return () => {
       cancelled = true
       observer.disconnect()
+      window.removeEventListener('message', onInstagramMessage)
       window.clearTimeout(timeout)
     }
   }, [active, platform, url])
@@ -128,6 +139,7 @@ export function SocialEmbed({ platform, url, eager = false, preview }: SocialEmb
               <a href={url}>Post on X</a>
             </blockquote>
           ) : (
+            // Omitting data-instgrm-captioned hides the caption in Instagram's native embed.
             <blockquote className="instagram-media" data-instgrm-permalink={url} data-instgrm-version="14">
               <a href={url}>Post on Instagram</a>
             </blockquote>

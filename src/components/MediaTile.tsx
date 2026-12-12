@@ -1,4 +1,5 @@
 import type { CreativeMedia } from '../data/portfolio'
+import { InstagramEmbed } from './InstagramEmbed'
 import { MediaImage } from './MediaState'
 import { SocialEmbed } from './SocialEmbed'
 
@@ -26,7 +27,13 @@ export function MediaTile({ item, interaction = 'viewer', onOpen, priority = fal
   return (
     <article className={className} data-media-id={item.id} data-span={item.span}>
       <div className="media-tile__frame">
-        {preview && opensViewer ? (
+        {item.kind === 'social' && item.platform === 'instagram' ? (
+          <InstagramEmbed
+            url={item.publicationUrl}
+            preview={item.preview ? { ...item.preview, alt: item.alt } : undefined}
+            eager={priority}
+          />
+        ) : preview && opensViewer ? (
           <button className="media-tile__preview" type="button" onClick={onOpen} aria-label={`Open ${item.title}`}>
             <MediaImage {...preview} eager={priority} />
             {item.kind === 'video' && <span className="play-indicator" aria-hidden="true">▶</span>}
@@ -39,7 +46,7 @@ export function MediaTile({ item, interaction = 'viewer', onOpen, priority = fal
         ) : item.kind === 'social' ? (
           <SocialEmbed platform={item.platform} url={item.publicationUrl} />
         ) : null}
-        {!preview && opensViewer && (
+        {(!preview || (item.kind === 'social' && item.platform === 'instagram')) && opensViewer && (
           <button className="media-expand" type="button" onClick={onOpen} aria-label={`Open ${item.title} in media viewer`}>
             <span aria-hidden="true">⛶</span>
           </button>
