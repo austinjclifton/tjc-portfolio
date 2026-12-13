@@ -7,22 +7,59 @@ type DragState = { pointerId: number; startX: number; startScroll: number } | nu
 export function ContentGallery({ items }: { items: CreativeMedia[] }) {
   const track = useRef<HTMLDivElement>(null)
   const drag = useRef<DragState>(null)
-  const [edges, setEdges] = useState({ start: true, end: true })
+  const [edges, setEdges] = useState({ start: true, end: true, overflow: false })
 
   const readScroll = () => {
     const node = track.current
     if (!node) return
     const max = Math.max(node.scrollWidth - node.clientWidth, 0)
-    setEdges({ start: node.scrollLeft <= 2, end: max === 0 || node.scrollLeft >= max - 2 })
+    setEdges({ start: node.scrollLeft <= 2, end: max <= 2 || node.scrollLeft >= max - 2, overflow: max > 2 })
   }
 
   useEffect(() => {
-    readScroll()
     const node = track.current
     if (!node) return
-    const observer = new ResizeObserver(readScroll)
-    observer.observe(node)
-    return () => observer.disconnect()
+
+    const fitEmbeds = () => {
+      node.querySelectorAll<HTMLElement>('.media-tile__frame').forEach((frame) => {
+        const embed = frame.querySelector<HTMLElement>('.social-embed')
+        if (!embed) return
+        const naturalHeight = embed.scrollHeight
+        const availableHeight = frame.clientHeight
+        const scale = naturalHeight > 0 && availableHeight > 0
+          ? Math.min(1, availableHeight / naturalHeight)
+          : 1
+        const next = scale.toFixed(4)
+        if (embed.style.getPropertyValue('--featured-embed-scale') !== next) {
+          embed.style.setProperty('--featured-embed-scale', next)
+        }
+      })
+      readScroll()
+    }
+
+    let animationFrame = 0
+    const scheduleFit = () => {
+      window.cancelAnimationFrame(animationFrame)
+      animationFrame = window.requestAnimationFrame(fitEmbeds)
+    }
+
+    const resizeObserver = new ResizeObserver(scheduleFit)
+    resizeObserver.observe(node)
+    node.querySelectorAll<HTMLElement>('.media-tile__frame').forEach((frame) => resizeObserver.observe(frame))
+
+    const mutationObserver = new MutationObserver((mutations) => {
+      if (mutations.some((mutation) => mutation.type === 'childList' || mutation.target instanceof HTMLIFrameElement)) {
+        scheduleFit()
+      }
+    })
+    mutationObserver.observe(node, { childList: true, subtree: true, attributes: true, attributeFilter: ['height', 'style'] })
+    scheduleFit()
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame)
+      mutationObserver.disconnect()
+      resizeObserver.disconnect()
+    }
   }, [items.length])
 
   const move = (direction: -1 | 1) => {
@@ -61,7 +98,7 @@ export function ContentGallery({ items }: { items: CreativeMedia[] }) {
     <section className="featured-content" aria-labelledby="featured-content-title">
       <div className="section-heading">
         <h2 id="featured-content-title">Featured Content</h2>
-        {items.length > 1 && (
+        {items.length > 1 && edges.overflow && (
           <div className="gallery-controls" aria-label="Featured content navigation">
             <button type="button" onClick={() => move(-1)} disabled={edges.start} aria-label="Previous featured content"><span aria-hidden="true">‹</span></button>
             <button type="button" onClick={() => move(1)} disabled={edges.end} aria-label="Next featured content"><span aria-hidden="true">›</span></button>
